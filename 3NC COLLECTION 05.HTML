@@ -1,0 +1,3125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3NC COLLECTION - Gestion Atelier Couture</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        /* RESET ET STYLES DE BASE */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #667eea;
+            --primary-dark: #5a6fd8;
+            --secondary: #764ba2;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --gray: #6c757d;
+            --border: #e1e5e9;
+        }
+
+        body {
+            background-color: #f5f7fb;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        /* HEADER */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid white;
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .logo span {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* NAVIGATION */
+        nav {
+            background: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            text-decoration: none;
+            color: var(--dark);
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            background: var(--light);
+        }
+
+        .nav-link i {
+            margin-right: 0.5rem;
+        }
+
+        /* CONTENU PRINCIPAL */
+        main {
+            padding: 2rem 0;
+            min-height: calc(100vh - 200px);
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* CARTES DE STATISTIQUES */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+        }
+
+        .stat-icon i {
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .stat-info h3 {
+            font-size: 1.8rem;
+            color: var(--dark);
+            margin-bottom: 0.2rem;
+        }
+
+        .stat-info p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* ACTIONS RAPIDES */
+        .quick-actions {
+            margin-bottom: 3rem;
+        }
+
+        .quick-actions h3 {
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .action-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            text-decoration: none;
+            color: var(--dark);
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            cursor: pointer;
+        }
+
+        .action-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .action-card i {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        /* TABLEAUX */
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-top: 2rem;
+        }
+
+        .table-header {
+            padding: 1.5rem;
+            background: var(--light);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background: var(--light);
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        tbody tr:hover {
+            background: var(--light);
+        }
+
+        /* BOUTONS */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            gap: 0.5rem;
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--gray);
+            color: white;
+        }
+
+        .btn-whatsapp {
+            background: #25D366;
+            color: white;
+        }
+
+        /* FORMULAIRES */
+        .form-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--border);
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+
+        /* BADGES */
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .badge-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* MODAL */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 10px;
+            max-width: 800px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-footer {
+            padding: 1.5rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+
+        /* RECHERCHE */
+        .search-box {
+            position: relative;
+            max-width: 400px;
+        }
+
+        .search-box input {
+            padding-left: 2.5rem;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+
+        /* ACTIVITÉS RÉCENTES */
+        .recent-activities {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .recent-activities h3 {
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+
+        .activities-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .activity-item {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--light);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            color: var(--primary);
+        }
+
+        /* IMAGES */
+        .image-preview {
+            max-width: 200px;
+            max-height: 200px;
+            border-radius: 5px;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        .product-image {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+
+        /* FOOTER */
+        footer {
+            background: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 1.5rem 0;
+            margin-top: 3rem;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .nav-menu {
+                flex-direction: column;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .actions-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .table-container {
+                overflow-x: auto;
+            }
+            
+            .table-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+        }
+
+        /* UTILITAIRES */
+        .text-center {
+            text-align: center;
+        }
+
+        .text-muted {
+            color: var(--gray);
+        }
+
+        .mb-3 {
+            margin-bottom: 1rem;
+        }
+
+        .mt-3 {
+            margin-top: 1rem;
+        }
+
+        .d-none {
+            display: none;
+        }
+
+        .d-flex {
+            display: flex;
+        }
+
+        .align-center {
+            align-items: center;
+        }
+
+        .justify-between {
+            justify-content: space-between;
+        }
+
+        .gap-1 {
+            gap: 1rem;
+        }
+
+        /* BARCODE SCANNER */
+        .barcode-scanner {
+            position: relative;
+            margin-bottom: 1rem;
+        }
+
+        .barcode-video {
+            width: 100%;
+            max-width: 400px;
+            border-radius: 5px;
+        }
+
+        .barcode-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 2px solid var(--primary);
+            pointer-events: none;
+        }
+
+        /* FACTURE PDF */
+        .facture-pdf {
+            background: white;
+            padding: 2rem;
+            border: 1px solid var(--border);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .facture-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 1rem;
+        }
+
+        .entreprise-logo {
+            max-width: 150px;
+            margin-bottom: 1rem;
+        }
+
+        .facture-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .facture-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 2rem;
+        }
+
+        .facture-table th,
+        .facture-table td {
+            border: 1px solid var(--border);
+            padding: 0.75rem;
+            text-align: left;
+        }
+
+        .facture-table th {
+            background: var(--light);
+        }
+
+        .facture-total {
+            text-align: right;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo-container">
+                    <img id="header-logo" src="" alt="Logo" class="logo-img d-none">
+                    <div class="logo">
+                        <h1 id="header-company-name">3NC COLLECTION</h1>
+                        <span id="header-company-tagline">Gestion d'Atelier de Couture</span>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <span id="current-date"></span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="container">
+            <ul class="nav-menu">
+                <li><a href="#" class="nav-link active" data-page="dashboard"><i class="fas fa-home"></i> Tableau de Bord</a></li>
+                <li><a href="#" class="nav-link" data-page="produits"><i class="fas fa-tshirt"></i> Produits</a></li>
+                <li><a href="#" class="nav-link" data-page="clients"><i class="fas fa-users"></i> Clients</a></li>
+                <li><a href="#" class="nav-link" data-page="facturation"><i class="fas fa-file-invoice"></i> Facturation</a></li>
+                <li><a href="#" class="nav-link" data-page="versements"><i class="fas fa-money-bill-wave"></i> Versements</a></li>
+                <li><a href="#" class="nav-link" data-page="situation"><i class="fas fa-chart-line"></i> Situation</a></li>
+                <li><a href="#" class="nav-link" data-page="parametres"><i class="fas fa-cog"></i> Paramètres</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Tableau de Bord -->
+        <div id="dashboard" class="page active">
+            <div class="welcome-section">
+                <h2>Tableau de Bord</h2>
+                <p>Bienvenue dans votre système de gestion d'atelier de couture</p>
+            </div>
+
+            <!-- Statistiques -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-tshirt"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="total-products">0</h3>
+                        <p>Produits Total</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="total-clients">0</h3>
+                        <p>Clients</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-file-invoice"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="total-invoices">0</h3>
+                        <p>Factures</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-donate"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="total-revenue">0 DZD</h3>
+                        <p>Chiffre d'Affaires</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions Rapides -->
+            <div class="quick-actions">
+                <h3>Actions Rapides</h3>
+                <div class="actions-grid">
+                    <a href="#" class="action-card" data-page="produits">
+                        <i class="fas fa-plus"></i>
+                        <span>Nouveau Produit</span>
+                    </a>
+                    <a href="#" class="action-card" data-page="clients">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Nouveau Client</span>
+                    </a>
+                    <a href="#" class="action-card" data-page="facturation">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        <span>Nouvelle Facture</span>
+                    </a>
+                    <a href="#" class="action-card" data-page="situation">
+                        <i class="fas fa-chart-pie"></i>
+                        <span>Rapports</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Dernières Activités -->
+            <div class="recent-activities">
+                <h3>Activités Récentes</h3>
+                <div class="activities-list" id="recent-activities">
+                    <p class="text-muted">Aucune activité récente</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gestion des Produits -->
+        <div id="produits" class="page">
+            <div class="table-header">
+                <h2>Gestion des Produits</h2>
+                <div class="d-flex align-center gap-1">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="search-products" class="form-control" placeholder="Rechercher produits...">
+                    </div>
+                    <button class="btn btn-primary" id="btn-new-product">
+                        <i class="fas fa-plus"></i> Nouveau Produit
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Image</th>
+                            <th>Référence</th>
+                            <th>Code Barre</th>
+                            <th>Nom</th>
+                            <th>Prix Vente</th>
+                            <th>Coût</th>
+                            <th>Stock</th>
+                            <th>Famille</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="products-table-body">
+                        <!-- Les produits seront chargés ici -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Gestion des Clients -->
+        <div id="clients" class="page">
+            <div class="table-header">
+                <h2>Gestion des Clients</h2>
+                <div class="d-flex align-center gap-1">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="search-clients" class="form-control" placeholder="Rechercher clients...">
+                    </div>
+                    <button class="btn btn-primary" id="btn-new-client">
+                        <i class="fas fa-plus"></i> Nouveau Client
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Téléphone</th>
+                            <th>Email</th>
+                            <th>Adresse</th>
+                            <th>Solde (DZD)</th>
+                            <th>Date Inscription</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="clients-table-body">
+                        <!-- Les clients seront chargés ici -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Facturation -->
+        <div id="facturation" class="page">
+            <div class="table-header">
+                <h2>Nouvelle Facture</h2>
+            </div>
+
+            <div class="form-section">
+                <form id="facture-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="facture-client">Client *</label>
+                            <select id="facture-client" class="form-control" required>
+                                <option value="">Sélectionner un client</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="facture-date">Date Facture</label>
+                            <input type="date" id="facture-date" class="form-control">
+                        </div>
+                    </div>
+
+                    <!-- Recherche Produit -->
+                    <div class="form-group">
+                        <label>Ajouter un produit</label>
+                        <div class="d-flex gap-1">
+                            <div class="search-box" style="flex: 1;">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="search-product-invoice" class="form-control" 
+                                       placeholder="Rechercher par nom, référence...">
+                            </div>
+                            <div class="search-box" style="flex: 1;">
+                                <i class="fas fa-barcode"></i>
+                                <input type="text" id="search-barcode-invoice" class="form-control" 
+                                       placeholder="Code barre...">
+                            </div>
+                            <button type="button" class="btn btn-secondary" id="btn-scan-barcode">
+                                <i class="fas fa-camera"></i> Scanner
+                            </button>
+                        </div>
+                        <div id="product-search-results" class="search-results"></div>
+                    </div>
+
+                    <!-- Lignes de facture -->
+                    <div class="table-container" style="margin-top: 1rem;">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Produit</th>
+                                    <th>Référence</th>
+                                    <th>Prix Unitaire</th>
+                                    <th>Quantité</th>
+                                    <th>Sous-Total</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="lignes-facture-body">
+                                <!-- Lignes de facture dynamiques -->
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="4" style="text-align: right; font-weight: bold;">Total:</td>
+                                    <td id="facture-total" style="font-weight: bold;">0.00 DZD</td>
+                                    <td></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <div class="form-group" style="margin-top: 1rem;">
+                        <button type="button" class="btn btn-success" id="btn-create-invoice">
+                            <i class="fas fa-save"></i> Créer la Facture
+                        </button>
+                        <button type="button" class="btn btn-secondary" id="btn-clear-invoice">
+                            <i class="fas fa-times"></i> Annuler
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Historique des Factures -->
+            <div class="table-header" style="margin-top: 3rem;">
+                <h2>Historique des Factures</h2>
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="search-factures" class="form-control" placeholder="Rechercher factures...">
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>N° Facture</th>
+                            <th>Client</th>
+                            <th>Date</th>
+                            <th>Montant Total</th>
+                            <th>Montant Payé</th>
+                            <th>Solde</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="factures-table-body">
+                        <!-- Les factures seront chargées ici -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Versements -->
+        <div id="versements" class="page">
+            <div class="table-header">
+                <h2>Gestion des Versements</h2>
+                <button class="btn btn-primary" id="btn-new-payment">
+                    <i class="fas fa-plus"></i> Nouveau Versement
+                </button>
+            </div>
+
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Client</th>
+                            <th>Facture</th>
+                            <th>Montant (DZD)</th>
+                            <th>Mode Paiement</th>
+                            <th>Référence</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="versements-table-body">
+                        <!-- Les versements seront chargés ici -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Situation -->
+        <div id="situation" class="page">
+            <!-- Filtres -->
+            <div class="form-section">
+                <h3>Filtres</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="date-debut">Date Début</label>
+                        <input type="date" id="date-debut" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="date-fin">Date Fin</label>
+                        <input type="date" id="date-fin" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="client-filter">Client</label>
+                        <select id="client-filter" class="form-control">
+                            <option value="">Tous les clients</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>&nbsp;</label>
+                        <button class="btn btn-primary" id="btn-apply-filters">
+                            <i class="fas fa-filter"></i> Appliquer
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistiques Globales -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="ca-total">0 DZD</h3>
+                        <p>Chiffre d'Affaires</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="total-ventes">0</h3>
+                        <p>Total Ventes</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="clients-actifs">0</h3>
+                        <p>Clients Actifs</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="creances-total">0 DZD</h3>
+                        <p>Créances Total</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Situation Clients -->
+            <div class="table-header">
+                <h3>Situation des Clients</h3>
+            </div>
+
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Client</th>
+                            <th>Téléphone</th>
+                            <th>Total Achats</th>
+                            <th>Total Versements</th>
+                            <th>Solde</th>
+                            <th>Dernière Activité</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="situation-clients-body">
+                        <!-- Données des clients -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Produits les Plus Vendus -->
+            <div class="table-header" style="margin-top: 3rem;">
+                <h3>Produits les Plus Vendus</h3>
+            </div>
+
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Produit</th>
+                            <th>Référence</th>
+                            <th>Quantité Vendue</th>
+                            <th>Chiffre d'Affaires</th>
+                            <th>Marge</th>
+                        </tr>
+                    </thead>
+                    <tbody id="top-produits-body">
+                        <!-- Top produits -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Paramètres -->
+        <div id="parametres" class="page">
+            <div class="form-section">
+                <h2>Paramètres de l'Entreprise</h2>
+                <form id="entreprise-form">
+                    <div class="form-group">
+                        <label for="entreprise-logo">Logo</label>
+                        <input type="file" id="entreprise-logo" class="form-control" accept="image/*">
+                        <img id="logo-preview" src="" alt="Logo" class="image-preview">
+                    </div>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="entreprise-nom">Nom de l'entreprise *</label>
+                            <input type="text" id="entreprise-nom" class="form-control" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="entreprise-telephone">Téléphone</label>
+                            <input type="text" id="entreprise-telephone" class="form-control">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="entreprise-email">Email</label>
+                            <input type="email" id="entreprise-email" class="form-control">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="entreprise-slogan">Slogan</label>
+                            <input type="text" id="entreprise-slogan" class="form-control">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="entreprise-adresse">Adresse</label>
+                        <textarea id="entreprise-adresse" class="form-control" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Enregistrer les paramètres
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Produit -->
+    <div id="product-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="product-modal-title">Nouveau Produit</h3>
+                <button class="btn-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="product-form">
+                    <input type="hidden" id="product-id">
+                    
+                    <div class="form-group">
+                        <label for="product-image">Image du produit</label>
+                        <input type="file" id="product-image" class="form-control" accept="image/*">
+                        <img id="product-image-preview" src="" alt="Image produit" class="image-preview">
+                    </div>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="product-reference">Référence *</label>
+                            <input type="text" id="product-reference" class="form-control" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="product-codebar">Code Barre</label>
+                            <input type="text" id="product-codebar" class="form-control">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="product-name">Nom *</label>
+                            <input type="text" id="product-name" class="form-control" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="product-prix">Prix Vente (DZD) *</label>
+                            <input type="number" id="product-prix" class="form-control" step="0.01" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="product-cout">Coût Achat (DZD) *</label>
+                            <input type="number" id="product-cout" class="form-control" step="0.01" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="product-stock">Quantité Stock</label>
+                            <input type="number" id="product-stock" class="form-control" value="0">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="product-taille">Taille</label>
+                            <input type="text" id="product-taille" class="form-control">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="product-couleur">Couleur</label>
+                            <input type="text" id="product-couleur" class="form-control">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="product-matiere">Matière</label>
+                            <input type="text" id="product-matiere" class="form-control">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="product-categorie">Catégorie</label>
+                            <input type="text" id="product-categorie" class="form-control">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="product-famille">Famille</label>
+                            <input type="text" id="product-famille" class="form-control">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="product-description">Description</label>
+                        <textarea id="product-description" class="form-control" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="btn-close-product">Annuler</button>
+                <button type="button" class="btn btn-primary" id="btn-save-product">Enregistrer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Client -->
+    <div id="client-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="client-modal-title">Nouveau Client</h3>
+                <button class="btn-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="client-form">
+                    <input type="hidden" id="client-id">
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="client-nom">Nom *</label>
+                            <input type="text" id="client-nom" class="form-control" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="client-prenom">Prénom</label>
+                            <input type="text" id="client-prenom" class="form-control">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="client-telephone">Téléphone</label>
+                            <input type="tel" id="client-telephone" class="form-control">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="client-email">Email</label>
+                            <input type="email" id="client-email" class="form-control">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="client-adresse">Adresse</label>
+                        <textarea id="client-adresse" class="form-control" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="btn-close-client">Annuler</button>
+                <button type="button" class="btn btn-primary" id="btn-save-client">Enregistrer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Versement -->
+    <div id="payment-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Nouveau Versement</h3>
+                <button class="btn-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="payment-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="payment-client">Client *</label>
+                            <select id="payment-client" class="form-control" required>
+                                <option value="">Sélectionner un client</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="payment-facture">Facture</label>
+                            <select id="payment-facture" class="form-control">
+                                <option value="">Toutes les factures (Solde global)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="payment-montant">Montant (DZD) *</label>
+                            <input type="number" id="payment-montant" class="form-control" step="0.01" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="payment-date">Date</label>
+                            <input type="date" id="payment-date" class="form-control">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="payment-mode">Mode de paiement</label>
+                            <select id="payment-mode" class="form-control">
+                                <option value="ESPECES">Espèces</option>
+                                <option value="CHEQUE">Chèque</option>
+                                <option value="VIREMENT">Virement</option>
+                                <option value="CARTE">Carte</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="payment-reference">Référence</label>
+                            <input type="text" id="payment-reference" class="form-control" placeholder="N° chèque, référence virement...">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Solde client: <span id="client-solde-info">0 DZD</span></label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="btn-close-payment">Annuler</button>
+                <button type="button" class="btn btn-primary" id="btn-save-payment">Enregistrer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Détails Client -->
+    <div id="client-details-modal" class="modal">
+        <div class="modal-content" style="max-width: 900px;">
+            <div class="modal-header">
+                <h3 id="client-details-title">Détails du Client</h3>
+                <button class="btn-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="client-details-content">
+                    <!-- Contenu des détails du client -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Scanner Code Barre -->
+    <div id="barcode-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Scanner Code Barre</h3>
+                <button class="btn-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="barcode-scanner">
+                    <video id="barcode-video" class="barcode-video"></video>
+                    <div class="barcode-overlay"></div>
+                </div>
+                <div class="form-group">
+                    <label>Ou saisir manuellement:</label>
+                    <input type="text" id="manual-barcode" class="form-control" placeholder="Code barre...">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="btn-close-barcode">Fermer</button>
+                <button type="button" class="btn btn-primary" id="btn-use-barcode">Utiliser</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 3NC COLLECTION - Tous droits réservés</p>
+        </div>
+    </footer>
+
+    <script>
+        // Gestionnaire de données local
+        class DataManager {
+            constructor() {
+                this.initializeData();
+            }
+
+            initializeData() {
+                if (!localStorage.getItem('produits')) {
+                    localStorage.setItem('produits', JSON.stringify([]));
+                }
+                if (!localStorage.getItem('clients')) {
+                    localStorage.setItem('clients', JSON.stringify([]));
+                }
+                if (!localStorage.getItem('factures')) {
+                    localStorage.setItem('factures', JSON.stringify([]));
+                }
+                if (!localStorage.getItem('versements')) {
+                    localStorage.setItem('versements', JSON.stringify([]));
+                }
+                if (!localStorage.getItem('activites')) {
+                    localStorage.setItem('activites', JSON.stringify([]));
+                }
+                if (!localStorage.getItem('entreprise')) {
+                    localStorage.setItem('entreprise', JSON.stringify({
+                        nom: '3NC COLLECTION',
+                        slogan: 'Gestion d\'Atelier de Couture',
+                        telephone: '',
+                        email: '',
+                        adresse: '',
+                        logo: ''
+                    }));
+                }
+            }
+
+            // Produits
+            getProduits() {
+                return JSON.parse(localStorage.getItem('produits')) || [];
+            }
+
+            saveProduit(produit) {
+                const produits = this.getProduits();
+                if (produit.id) {
+                    const index = produits.findIndex(p => p.id === produit.id);
+                    if (index !== -1) {
+                        produits[index] = produit;
+                    }
+                } else {
+                    produit.id = Date.now().toString();
+                    produit.dateCreation = new Date().toISOString();
+                    produits.push(produit);
+                }
+                localStorage.setItem('produits', JSON.stringify(produits));
+                this.addActivite('produit', produit.id ? 'Modification produit' : 'Nouveau produit', produit.nom);
+                return produit;
+            }
+
+            deleteProduit(id) {
+                const produits = this.getProduits().filter(p => p.id !== id);
+                localStorage.setItem('produits', JSON.stringify(produits));
+                this.addActivite('produit', 'Suppression produit', id);
+            }
+
+            searchProduits(term) {
+                const produits = this.getProduits();
+                return produits.filter(p => 
+                    p.nom.toLowerCase().includes(term.toLowerCase()) ||
+                    p.reference.toLowerCase().includes(term.toLowerCase()) ||
+                    (p.codeBarre && p.codeBarre.includes(term)) ||
+                    (p.famille && p.famille.toLowerCase().includes(term.toLowerCase()))
+                );
+            }
+
+            getProduitByCodeBarre(codeBarre) {
+                const produits = this.getProduits();
+                return produits.find(p => p.codeBarre === codeBarre);
+            }
+
+            // Clients
+            getClients() {
+                return JSON.parse(localStorage.getItem('clients')) || [];
+            }
+
+            saveClient(client) {
+                const clients = this.getClients();
+                if (client.id) {
+                    const index = clients.findIndex(c => c.id === client.id);
+                    if (index !== -1) {
+                        clients[index] = client;
+                    }
+                } else {
+                    client.id = Date.now().toString();
+                    client.dateCreation = new Date().toISOString();
+                    client.solde = 0;
+                    clients.push(client);
+                }
+                localStorage.setItem('clients', JSON.stringify(clients));
+                this.addActivite('client', client.id ? 'Modification client' : 'Nouveau client', client.nom);
+                return client;
+            }
+
+            // Factures
+            getFactures() {
+                return JSON.parse(localStorage.getItem('factures')) || [];
+            }
+
+            saveFacture(facture) {
+                const factures = this.getFactures();
+                if (facture.id) {
+                    const index = factures.findIndex(f => f.id === facture.id);
+                    if (index !== -1) {
+                        factures[index] = facture;
+                    }
+                } else {
+                    facture.id = Date.now().toString();
+                    facture.dateFacture = new Date().toISOString();
+                    facture.numeroFacture = 'FAC-' + Date.now();
+                    facture.montantPaye = 0;
+                    facture.solde = facture.montantTotal;
+                    factures.push(facture);
+                }
+                localStorage.setItem('factures', JSON.stringify(factures));
+                this.addActivite('facture', 'Nouvelle facture', facture.numeroFacture);
+                return facture;
+            }
+
+            updateFacture(facture) {
+                const factures = this.getFactures();
+                const index = factures.findIndex(f => f.id === facture.id);
+                if (index !== -1) {
+                    factures[index] = facture;
+                    localStorage.setItem('factures', JSON.stringify(factures));
+                }
+            }
+
+            // Versements
+            getVersements() {
+                return JSON.parse(localStorage.getItem('versements')) || [];
+            }
+
+            saveVersement(versement) {
+                const versements = this.getVersements();
+                versement.id = Date.now().toString();
+                versement.dateVersement = new Date().toISOString();
+                versements.push(versement);
+                localStorage.setItem('versements', JSON.stringify(versements));
+                this.addActivite('versement', 'Nouveau versement', `${versement.montant} DZD`);
+                return versement;
+            }
+
+            // Entreprise
+            getEntreprise() {
+                return JSON.parse(localStorage.getItem('entreprise')) || {};
+            }
+
+            saveEntreprise(entreprise) {
+                localStorage.setItem('entreprise', JSON.stringify(entreprise));
+                this.addActivite('parametres', 'Modification paramètres entreprise', entreprise.nom);
+            }
+
+            // Activités
+            addActivite(type, action, details) {
+                const activites = JSON.parse(localStorage.getItem('activites')) || [];
+                activites.unshift({
+                    type,
+                    action,
+                    details,
+                    timestamp: new Date().toISOString()
+                });
+                // Garder seulement les 50 dernières activités
+                localStorage.setItem('activites', JSON.stringify(activites.slice(0, 50)));
+            }
+
+            getActivites() {
+                return JSON.parse(localStorage.getItem('activites')) || [];
+            }
+        }
+
+        // Initialisation globale
+        const dataManager = new DataManager();
+
+        // Variables globales
+        let currentProduct = null;
+        let currentClient = null;
+        let factureLignes = [];
+        let currentBarcode = '';
+
+        // Utilitaires
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('fr-DZ', {
+                style: 'currency',
+                currency: 'DZD'
+            }).format(amount);
+        }
+
+        function formatDate(dateString) {
+            return new Date(dateString).toLocaleDateString('fr-FR');
+        }
+
+        function imageToBase64(file, callback) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                callback(e.target.result);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Navigation
+        function showPage(pageId) {
+            // Masquer toutes les pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Afficher la page demandée
+            document.getElementById(pageId).classList.add('active');
+            
+            // Mettre à jour la navigation
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            document.querySelector(`[data-page="${pageId}"]`).classList.add('active');
+            
+            // Charger les données de la page
+            if (pageId === 'dashboard') {
+                updateStats();
+                loadRecentActivities();
+                updateHeaderInfo();
+            } else if (pageId === 'produits') {
+                loadProducts();
+            } else if (pageId === 'clients') {
+                loadClients();
+            } else if (pageId === 'facturation') {
+                loadClientsForFacture();
+                loadFactures();
+                updateLignesFacture();
+            } else if (pageId === 'versements') {
+                loadVersements();
+            } else if (pageId === 'situation') {
+                loadSituation();
+            } else if (pageId === 'parametres') {
+                loadParametres();
+            }
+        }
+
+        // Mise à jour du header avec les infos entreprise
+        function updateHeaderInfo() {
+            const entreprise = dataManager.getEntreprise();
+            document.getElementById('header-company-name').textContent = entreprise.nom;
+            document.getElementById('header-company-tagline').textContent = entreprise.slogan;
+            
+            if (entreprise.logo) {
+                const headerLogo = document.getElementById('header-logo');
+                headerLogo.src = entreprise.logo;
+                headerLogo.classList.remove('d-none');
+            }
+        }
+
+        // Tableau de Bord
+        function updateStats() {
+            const produits = dataManager.getProduits();
+            const clients = dataManager.getClients();
+            const factures = dataManager.getFactures();
+            
+            const totalRevenue = factures.reduce((sum, facture) => sum + parseFloat(facture.montantTotal || 0), 0);
+
+            document.getElementById('total-products').textContent = produits.length;
+            document.getElementById('total-clients').textContent = clients.length;
+            document.getElementById('total-invoices').textContent = factures.length;
+            document.getElementById('total-revenue').textContent = formatCurrency(totalRevenue);
+        }
+
+        function loadRecentActivities() {
+            const activities = dataManager.getActivites().slice(0, 10);
+            const container = document.getElementById('recent-activities');
+            
+            if (activities.length === 0) {
+                container.innerHTML = '<p class="text-muted">Aucune activité récente</p>';
+                return;
+            }
+
+            container.innerHTML = activities.map(activity => `
+                <div class="activity-item">
+                    <div class="activity-icon">
+                        <i class="fas fa-${getActivityIcon(activity.type)}"></i>
+                    </div>
+                    <div>
+                        <strong>${activity.action}</strong>
+                        <p>${activity.details} - ${new Date(activity.timestamp).toLocaleString('fr-FR')}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getActivityIcon(type) {
+            const icons = {
+                produit: 'tshirt',
+                client: 'user',
+                facture: 'file-invoice',
+                versement: 'money-bill-wave',
+                parametres: 'cog'
+            };
+            return icons[type] || 'bell';
+        }
+
+        // Gestion des Produits (avec images)
+        function loadProducts() {
+            const produits = dataManager.getProduits();
+            const tbody = document.getElementById('products-table-body');
+            
+            if (produits.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" class="text-center">Aucun produit enregistré</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = produits.map(produit => `
+                <tr>
+                    <td>
+                        ${produit.image ? 
+                            `<img src="${produit.image}" alt="${produit.nom}" class="product-image">` : 
+                            '<i class="fas fa-image text-muted"></i>'
+                        }
+                    </td>
+                    <td>${produit.reference}</td>
+                    <td>${produit.codeBarre || '-'}</td>
+                    <td>${produit.nom}</td>
+                    <td>${formatCurrency(produit.prixVente)}</td>
+                    <td>${formatCurrency(produit.coutAchat)}</td>
+                    <td>${produit.quantiteStock || 0}</td>
+                    <td>${produit.famille || '-'}</td>
+                    <td>
+                        <button class="btn btn-secondary btn-sm" onclick="editProduct('${produit.id}')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteProduct('${produit.id}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openProductModal(product = null) {
+            currentProduct = product;
+            const modal = document.getElementById('product-modal');
+            const title = document.getElementById('product-modal-title');
+            const form = document.getElementById('product-form');
+            
+            if (product) {
+                title.textContent = 'Modifier Produit';
+                document.getElementById('product-id').value = product.id;
+                document.getElementById('product-reference').value = product.reference;
+                document.getElementById('product-codebar').value = product.codeBarre || '';
+                document.getElementById('product-name').value = product.nom;
+                document.getElementById('product-prix').value = product.prixVente;
+                document.getElementById('product-cout').value = product.coutAchat;
+                document.getElementById('product-stock').value = product.quantiteStock || 0;
+                document.getElementById('product-taille').value = product.taille || '';
+                document.getElementById('product-couleur').value = product.couleur || '';
+                document.getElementById('product-matiere').value = product.matiere || '';
+                document.getElementById('product-categorie').value = product.categorie || '';
+                document.getElementById('product-famille').value = product.famille || '';
+                document.getElementById('product-description').value = product.description || '';
+                
+                const preview = document.getElementById('product-image-preview');
+                if (product.image) {
+                    preview.src = product.image;
+                    preview.style.display = 'block';
+                } else {
+                    preview.style.display = 'none';
+                }
+            } else {
+                title.textContent = 'Nouveau Produit';
+                form.reset();
+                document.getElementById('product-id').value = '';
+                document.getElementById('product-image-preview').style.display = 'none';
+            }
+            
+            modal.classList.add('active');
+        }
+
+        function closeProductModal() {
+            document.getElementById('product-modal').classList.remove('active');
+            currentProduct = null;
+        }
+
+        function saveProduct() {
+            const form = document.getElementById('product-form');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            const product = {
+                id: document.getElementById('product-id').value || null,
+                reference: document.getElementById('product-reference').value,
+                codeBarre: document.getElementById('product-codebar').value,
+                nom: document.getElementById('product-name').value,
+                prixVente: parseFloat(document.getElementById('product-prix').value),
+                coutAchat: parseFloat(document.getElementById('product-cout').value),
+                quantiteStock: parseInt(document.getElementById('product-stock').value) || 0,
+                taille: document.getElementById('product-taille').value,
+                couleur: document.getElementById('product-couleur').value,
+                matiere: document.getElementById('product-matiere').value,
+                categorie: document.getElementById('product-categorie').value,
+                famille: document.getElementById('product-famille').value,
+                description: document.getElementById('product-description').value,
+                image: currentProduct ? currentProduct.image : ''
+            };
+
+            // Gestion de l'image
+            const imageInput = document.getElementById('product-image');
+            if (imageInput.files.length > 0) {
+                imageToBase64(imageInput.files[0], function(base64) {
+                    product.image = base64;
+                    dataManager.saveProduit(product);
+                    loadProducts();
+                    closeProductModal();
+                    alert('Produit enregistré avec succès!');
+                });
+            } else {
+                dataManager.saveProduit(product);
+                loadProducts();
+                closeProductModal();
+                alert('Produit enregistré avec succès!');
+            }
+        }
+
+        function editProduct(id) {
+            const produits = dataManager.getProduits();
+            const product = produits.find(p => p.id === id);
+            if (product) {
+                openProductModal(product);
+            }
+        }
+
+        function deleteProduct(id) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer ce produit?')) {
+                dataManager.deleteProduit(id);
+                loadProducts();
+                alert('Produit supprimé avec succès!');
+            }
+        }
+
+        // Gestion des Clients
+        function loadClients() {
+            const clients = dataManager.getClients();
+            const tbody = document.getElementById('clients-table-body');
+            
+            if (clients.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center">Aucun client enregistré</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = clients.map(client => `
+                <tr>
+                    <td>${client.nom} ${client.prenom || ''}</td>
+                    <td>${client.telephone || '-'}</td>
+                    <td>${client.email || '-'}</td>
+                    <td>${client.adresse ? client.adresse.substring(0, 30) + '...' : '-'}</td>
+                    <td>
+                        <span class="${client.solde > 0 ? 'badge badge-danger' : 'badge badge-success'}">
+                            ${formatCurrency(client.solde || 0)}
+                        </span>
+                    </td>
+                    <td>${formatDate(client.dateCreation)}</td>
+                    <td>
+                        <button class="btn btn-secondary btn-sm" onclick="viewClientDetails('${client.id}')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn btn-secondary btn-sm" onclick="editClient('${client.id}')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteClient('${client.id}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openClientModal(client = null) {
+            currentClient = client;
+            const modal = document.getElementById('client-modal');
+            const title = document.getElementById('client-modal-title');
+            const form = document.getElementById('client-form');
+            
+            if (client) {
+                title.textContent = 'Modifier Client';
+                document.getElementById('client-id').value = client.id;
+                document.getElementById('client-nom').value = client.nom;
+                document.getElementById('client-prenom').value = client.prenom || '';
+                document.getElementById('client-telephone').value = client.telephone || '';
+                document.getElementById('client-email').value = client.email || '';
+                document.getElementById('client-adresse').value = client.adresse || '';
+            } else {
+                title.textContent = 'Nouveau Client';
+                form.reset();
+                document.getElementById('client-id').value = '';
+            }
+            
+            modal.classList.add('active');
+        }
+
+        function closeClientModal() {
+            document.getElementById('client-modal').classList.remove('active');
+            currentClient = null;
+        }
+
+        function saveClient() {
+            const form = document.getElementById('client-form');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            const client = {
+                id: document.getElementById('client-id').value || null,
+                nom: document.getElementById('client-nom').value,
+                prenom: document.getElementById('client-prenom').value,
+                telephone: document.getElementById('client-telephone').value,
+                email: document.getElementById('client-email').value,
+                adresse: document.getElementById('client-adresse').value
+            };
+
+            dataManager.saveClient(client);
+            loadClients();
+            closeClientModal();
+            
+            alert('Client enregistré avec succès!');
+        }
+
+        function editClient(id) {
+            const clients = dataManager.getClients();
+            const client = clients.find(c => c.id === id);
+            if (client) {
+                openClientModal(client);
+            }
+        }
+
+        function deleteClient(id) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer ce client?')) {
+                // Vérifier si le client a des factures
+                const factures = dataManager.getFactures();
+                const clientFactures = factures.filter(f => f.clientId === id);
+                
+                if (clientFactures.length > 0) {
+                    alert('Impossible de supprimer ce client car il a des factures associées.');
+                    return;
+                }
+                
+                const clients = dataManager.getClients().filter(c => c.id !== id);
+                localStorage.setItem('clients', JSON.stringify(clients));
+                loadClients();
+                alert('Client supprimé avec succès!');
+            }
+        }
+
+        // Détails du client avec historique des ventes
+        function viewClientDetails(id) {
+            const clients = dataManager.getClients();
+            const client = clients.find(c => c.id === id);
+            const factures = dataManager.getFactures().filter(f => f.clientId === id);
+            const versements = dataManager.getVersements().filter(v => v.clientId === id);
+            
+            if (!client) return;
+
+            const modal = document.getElementById('client-details-modal');
+            const title = document.getElementById('client-details-title');
+            const content = document.getElementById('client-details-content');
+            
+            title.textContent = `Détails - ${client.nom} ${client.prenom || ''}`;
+            
+            // Calculer les statistiques
+            const totalAchats = factures.reduce((sum, f) => sum + parseFloat(f.montantTotal || 0), 0);
+            const totalVersements = versements.reduce((sum, v) => sum + parseFloat(v.montant || 0), 0);
+            const soldeActuel = totalAchats - totalVersements;
+            
+            content.innerHTML = `
+                <div class="client-info">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label><strong>Nom:</strong></label>
+                            <p>${client.nom} ${client.prenom || ''}</p>
+                        </div>
+                        <div class="form-group">
+                            <label><strong>Téléphone:</strong></label>
+                            <p>${client.telephone || '-'}</p>
+                        </div>
+                        <div class="form-group">
+                            <label><strong>Email:</strong></label>
+                            <p>${client.email || '-'}</p>
+                        </div>
+                        <div class="form-group">
+                            <label><strong>Date d'inscription:</strong></label>
+                            <p>${formatDate(client.dateCreation)}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label><strong>Adresse:</strong></label>
+                        <p>${client.adresse || '-'}</p>
+                    </div>
+                </div>
+                
+                <div class="client-stats" style="margin: 2rem 0;">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>${formatCurrency(totalAchats)}</h3>
+                                <p>Total Achats</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-money-bill-wave"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>${formatCurrency(totalVersements)}</h3>
+                                <p>Total Versements</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-balance-scale"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 class="${soldeActuel > 0 ? 'text-danger' : 'text-success'}">
+                                    ${formatCurrency(soldeActuel)}
+                                </h3>
+                                <p>Solde Actuel</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="client-history">
+                    <h4>Historique des Factures</h4>
+                    ${factures.length === 0 ? 
+                        '<p class="text-muted">Aucune facture</p>' : 
+                        factures.map(facture => {
+                            const produits = dataManager.getProduits();
+                            return `
+                                <div class="activity-item">
+                                    <div class="activity-icon">
+                                        <i class="fas fa-file-invoice"></i>
+                                    </div>
+                                    <div style="flex: 1;">
+                                        <div class="d-flex justify-between align-center">
+                                            <strong>Facture ${facture.numeroFacture} - ${formatCurrency(facture.montantTotal)}</strong>
+                                            <span class="badge ${facture.solde > 0 ? 'badge-danger' : 'badge-success'}">
+                                                ${facture.solde > 0 ? 'En cours' : 'Soldée'}
+                                            </span>
+                                        </div>
+                                        <p>Date: ${formatDate(facture.dateFacture)} | Payé: ${formatCurrency(facture.montantPaye)} | Reste: ${formatCurrency(facture.solde)}</p>
+                                        <div class="mt-1">
+                                            <strong>Produits:</strong>
+                                            <ul style="margin-left: 1rem;">
+                                                ${facture.lignes.map(ligne => {
+                                                    const produit = produits.find(p => p.id === ligne.produitId);
+                                                    return `<li>${produit ? produit.nom : 'Produit inconnu'} - ${ligne.quantite} x ${formatCurrency(ligne.prixUnitaire)} = ${formatCurrency(ligne.sousTotal)}</li>`;
+                                                }).join('')}
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')
+                    }
+                    
+                    <h4 style="margin-top: 2rem;">Historique des Versements</h4>
+                    ${versements.length === 0 ? 
+                        '<p class="text-muted">Aucun versement</p>' : 
+                        versements.map(versement => `
+                            <div class="activity-item">
+                                <div class="activity-icon">
+                                    <i class="fas fa-money-bill-wave"></i>
+                                </div>
+                                <div>
+                                    <strong>Versement ${formatCurrency(versement.montant)}</strong>
+                                    <p>${versement.modePaiement} - ${formatDate(versement.dateVersement)}</p>
+                                    ${versement.reference ? `<p>Référence: ${versement.reference}</p>` : ''}
+                                    ${versement.factureId ? `<p>Facture: ${versement.factureId}</p>` : ''}
+                                </div>
+                            </div>
+                        `).join('')
+                    }
+                </div>
+            `;
+            
+            modal.classList.add('active');
+        }
+
+        function closeClientDetailsModal() {
+            document.getElementById('client-details-modal').classList.remove('active');
+        }
+
+        // Facturation avec recherche par code-barres
+        function loadClientsForFacture() {
+            const clients = dataManager.getClients();
+            const select = document.getElementById('facture-client');
+            
+            select.innerHTML = '<option value="">Sélectionner un client</option>' +
+                clients.map(client => 
+                    `<option value="${client.id}">${client.nom} ${client.prenom || ''} - ${client.telephone || 'No tel'}</option>`
+                ).join('');
+        }
+
+        function loadFactures() {
+            const factures = dataManager.getFactures();
+            const tbody = document.getElementById('factures-table-body');
+            
+            if (factures.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" class="text-center">Aucune facture</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = factures.map(facture => {
+                const clients = dataManager.getClients();
+                const client = clients.find(c => c.id === facture.clientId);
+                const clientName = client ? `${client.nom} ${client.prenom || ''}` : 'Client inconnu';
+                
+                const statut = facture.solde === 0 ? 'Payée' : (facture.montantPaye > 0 ? 'Partiellement payée' : 'Non payée');
+                const badgeClass = facture.solde === 0 ? 'badge-success' : (facture.montantPaye > 0 ? 'badge-warning' : 'badge-danger');
+                
+                return `
+                    <tr>
+                        <td>${facture.numeroFacture}</td>
+                        <td>${clientName}</td>
+                        <td>${formatDate(facture.dateFacture)}</td>
+                        <td>${formatCurrency(facture.montantTotal)}</td>
+                        <td>${formatCurrency(facture.montantPaye)}</td>
+                        <td>${formatCurrency(facture.solde)}</td>
+                        <td>
+                            <span class="badge ${badgeClass}">
+                                ${statut}
+                            </span>
+                        </td>
+                        <td>
+                            <button class="btn btn-secondary btn-sm" onclick="viewFacture('${facture.id}')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-primary btn-sm" onclick="generateFacturePDF('${facture.id}')">
+                                <i class="fas fa-file-pdf"></i>
+                            </button>
+                            <button class="btn btn-whatsapp btn-sm" onclick="shareFactureWhatsApp('${facture.id}')">
+                                <i class="fab fa-whatsapp"></i>
+                            </button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteFacture('${facture.id}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Recherche par code-barres
+        function searchProductByBarcode(codeBarre) {
+            const produit = dataManager.getProduitByCodeBarre(codeBarre);
+            if (produit) {
+                addProductToFacture(produit.id);
+                return true;
+            }
+            return false;
+        }
+
+        function openBarcodeScanner() {
+            const modal = document.getElementById('barcode-modal');
+            modal.classList.add('active');
+            
+            // Réinitialiser
+            currentBarcode = '';
+            document.getElementById('manual-barcode').value = '';
+            
+            // Démarrer la caméra (simulation pour l'exemple)
+            // Dans une vraie application, vous utiliseriez une bibliothèque comme QuaggaJS
+            console.log("Scanner de code-barres ouvert - Simulation");
+        }
+
+        function closeBarcodeScanner() {
+            document.getElementById('barcode-modal').classList.remove('active');
+        }
+
+        function useBarcode() {
+            const manualBarcode = document.getElementById('manual-barcode').value;
+            if (manualBarcode) {
+                if (searchProductByBarcode(manualBarcode)) {
+                    closeBarcodeScanner();
+                } else {
+                    alert('Aucun produit trouvé avec ce code-barres');
+                }
+            } else {
+                alert('Veuillez saisir un code-barres');
+            }
+        }
+
+        function addProductToFacture(productId) {
+            const produits = dataManager.getProduits();
+            const produit = produits.find(p => p.id === productId);
+            
+            if (!produit) return;
+
+            // Vérifier si le produit est déjà dans la facture
+            const existingIndex = factureLignes.findIndex(l => l.produitId === productId);
+            
+            if (existingIndex !== -1) {
+                // Augmenter la quantité
+                factureLignes[existingIndex].quantite += 1;
+                factureLignes[existingIndex].sousTotal = factureLignes[existingIndex].quantite * factureLignes[existingIndex].prixUnitaire;
+            } else {
+                // Ajouter nouvelle ligne
+                factureLignes.push({
+                    produitId: productId,
+                    produitNom: produit.nom,
+                    produitReference: produit.reference,
+                    prixUnitaire: produit.prixVente,
+                    quantite: 1,
+                    sousTotal: produit.prixVente
+                });
+            }
+
+            updateLignesFacture();
+            document.getElementById('search-product-invoice').value = '';
+            document.getElementById('search-barcode-invoice').value = '';
+            document.getElementById('product-search-results').innerHTML = '';
+        }
+
+        function updateLignesFacture() {
+            const tbody = document.getElementById('lignes-facture-body');
+            const totalElement = document.getElementById('facture-total');
+            
+            if (factureLignes.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center">Aucun produit ajouté</td></tr>';
+                totalElement.textContent = '0.00 DZD';
+                return;
+            }
+
+            tbody.innerHTML = factureLignes.map((ligne, index) => `
+                <tr>
+                    <td>${ligne.produitNom}</td>
+                    <td>${ligne.produitReference}</td>
+                    <td>${formatCurrency(ligne.prixUnitaire)}</td>
+                    <td>
+                        <input type="number" value="${ligne.quantite}" min="1" 
+                               onchange="updateLigneQuantite(${index}, this.value)" 
+                               style="width: 80px; padding: 0.25rem;">
+                    </td>
+                    <td>${formatCurrency(ligne.sousTotal)}</td>
+                    <td>
+                        <button class="btn btn-danger btn-sm" onclick="removeLigneFacture(${index})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+
+            // Calculer le total
+            const total = factureLignes.reduce((sum, ligne) => sum + ligne.sousTotal, 0);
+            totalElement.textContent = formatCurrency(total);
+        }
+
+        function updateLigneQuantite(index, quantite) {
+            const qty = parseInt(quantite) || 1;
+            factureLignes[index].quantite = qty;
+            factureLignes[index].sousTotal = qty * factureLignes[index].prixUnitaire;
+            updateLignesFacture();
+        }
+
+        function removeLigneFacture(index) {
+            factureLignes.splice(index, 1);
+            updateLignesFacture();
+        }
+
+        function createFacture() {
+            const clientId = document.getElementById('facture-client').value;
+            const dateFacture = document.getElementById('facture-date').value;
+            
+            if (!clientId) {
+                alert('Veuillez sélectionner un client');
+                return;
+            }
+            
+            if (factureLignes.length === 0) {
+                alert('Veuillez ajouter au moins un produit à la facture');
+                return;
+            }
+
+            const total = factureLignes.reduce((sum, ligne) => sum + ligne.sousTotal, 0);
+            
+            const facture = {
+                clientId: clientId,
+                dateFacture: dateFacture,
+                montantTotal: total,
+                montantPaye: 0,
+                solde: total,
+                statut: 'NON_PAYEE',
+                lignes: factureLignes.map(ligne => ({
+                    produitId: ligne.produitId,
+                    quantite: ligne.quantite,
+                    prixUnitaire: ligne.prixUnitaire,
+                    sousTotal: ligne.sousTotal
+                }))
+            };
+
+            dataManager.saveFacture(facture);
+            
+            // Mettre à jour le solde du client
+            const clients = dataManager.getClients();
+            const client = clients.find(c => c.id === clientId);
+            if (client) {
+                client.solde = (client.solde || 0) + total;
+                dataManager.saveClient(client);
+            }
+
+            alert('Facture créée avec succès!');
+            clearFacture();
+            loadFactures();
+        }
+
+        function clearFacture() {
+            factureLignes = [];
+            document.getElementById('facture-form').reset();
+            document.getElementById('facture-date').value = new Date().toISOString().split('T')[0];
+            updateLignesFacture();
+        }
+
+        function viewFacture(factureId) {
+            const factures = dataManager.getFactures();
+            const facture = factures.find(f => f.id === factureId);
+            
+            if (!facture) return;
+
+            generateFactureHTML(facture, false);
+        }
+
+        // Génération PDF avec jsPDF
+        function generateFacturePDF(factureId) {
+            const factures = dataManager.getFactures();
+            const facture = factures.find(f => f.id === factureId);
+            
+            if (!facture) return;
+
+            // Créer le HTML de la facture
+            generateFactureHTML(facture, true);
+        }
+
+        function generateFactureHTML(facture, forPDF = false) {
+            const clients = dataManager.getClients();
+            const client = clients.find(c => c.id === facture.clientId);
+            const entreprise = dataManager.getEntreprise();
+            
+            let content = `
+                <div class="facture-pdf" id="facture-html">
+                    <div class="facture-header">
+                        ${entreprise.logo ? `<img src="${entreprise.logo}" alt="Logo" class="entreprise-logo">` : ''}
+                        <h1>${entreprise.nom}</h1>
+                        <p>${entreprise.slogan}</p>
+                        ${entreprise.adresse ? `<p>${entreprise.adresse}</p>` : ''}
+                        ${entreprise.telephone ? `<p>Tél: ${entreprise.telephone}</p>` : ''}
+                        ${entreprise.email ? `<p>Email: ${entreprise.email}</p>` : ''}
+                    </div>
+                    
+                    <div class="facture-info">
+                        <div>
+                            <h4>Client:</h4>
+                            <p><strong>${client ? client.nom + ' ' + (client.prenom || '') : 'Client inconnu'}</strong></p>
+                            <p>${client ? client.adresse || '' : ''}</p>
+                            <p>${client ? client.telephone || '' : ''}</p>
+                            <p>${client ? client.email || '' : ''}</p>
+                        </div>
+                        <div>
+                            <h4>Facture:</h4>
+                            <p><strong>N°: ${facture.numeroFacture}</strong></p>
+                            <p><strong>Date:</strong> ${formatDate(facture.dateFacture)}</p>
+                            <p><strong>Statut:</strong> ${facture.solde === 0 ? 'Payée' : (facture.montantPaye > 0 ? 'Partiellement payée' : 'Non payée')}</p>
+                        </div>
+                    </div>
+                    
+                    <table class="facture-table">
+                        <thead>
+                            <tr>
+                                <th>Produit</th>
+                                <th>Référence</th>
+                                <th>Quantité</th>
+                                <th>Prix Unitaire</th>
+                                <th>Sous-Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${facture.lignes.map(ligne => {
+                                const produits = dataManager.getProduits();
+                                const produit = produits.find(p => p.id === ligne.produitId);
+                                return `
+                                    <tr>
+                                        <td>${produit ? produit.nom : 'Produit inconnu'}</td>
+                                        <td>${produit ? produit.reference : '-'}</td>
+                                        <td>${ligne.quantite}</td>
+                                        <td>${formatCurrency(ligne.prixUnitaire)}</td>
+                                        <td>${formatCurrency(ligne.sousTotal)}</td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                    
+                    <div class="facture-total">
+                        <p><strong>Total: ${formatCurrency(facture.montantTotal)}</strong></p>
+                        ${facture.montantPaye > 0 ? `<p>Montant payé: ${formatCurrency(facture.montantPaye)}</p>` : ''}
+                        ${facture.solde > 0 ? `<p>Solde restant: ${formatCurrency(facture.solde)}</p>` : ''}
+                    </div>
+                </div>
+            `;
+
+            if (forPDF) {
+                // Générer le PDF
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                
+                // Capture HTML to canvas then to PDF
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = content;
+                document.body.appendChild(tempDiv);
+                
+                html2canvas(tempDiv.querySelector('#facture-html')).then(canvas => {
+                    const imgData = canvas.toDataURL('image/png');
+                    const imgWidth = 210; // A4 width in mm
+                    const pageHeight = 295; // A4 height in mm
+                    const imgHeight = canvas.height * imgWidth / canvas.width;
+                    let heightLeft = imgHeight;
+                    
+                    let position = 0;
+                    
+                    doc.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                    heightLeft -= pageHeight;
+                    
+                    while (heightLeft >= 0) {
+                        position = heightLeft - imgHeight;
+                        doc.addPage();
+                        doc.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                        heightLeft -= pageHeight;
+                    }
+                    
+                    doc.save(`facture-${facture.numeroFacture}.pdf`);
+                    document.body.removeChild(tempDiv);
+                });
+            } else {
+                // Ouvrir dans une nouvelle fenêtre pour impression
+                const printWindow = window.open('', '_blank');
+                printWindow.document.write(`
+                    <!DOCTYPE html>
+                    <html>
+                    <head>
+                        <title>Facture ${facture.numeroFacture}</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; margin: 2rem; }
+                            .facture-pdf { max-width: 800px; margin: 0 auto; }
+                            .facture-header { text-align: center; margin-bottom: 2rem; border-bottom: 2px solid #667eea; padding-bottom: 1rem; }
+                            .entreprise-logo { max-width: 150px; margin-bottom: 1rem; }
+                            .facture-info { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem; }
+                            .facture-table { width: 100%; border-collapse: collapse; margin-bottom: 2rem; }
+                            .facture-table th, .facture-table td { border: 1px solid #ddd; padding: 0.75rem; text-align: left; }
+                            .facture-table th { background: #f5f5f5; }
+                            .facture-total { text-align: right; font-size: 1.2rem; font-weight: bold; margin-top: 1rem; }
+                            @media print { body { margin: 0; } }
+                        </style>
+                    </head>
+                    <body>${content}</body>
+                    </html>
+                `);
+                printWindow.document.close();
+                printWindow.focus();
+            }
+        }
+
+        // Partage WhatsApp
+        function shareFactureWhatsApp(factureId) {
+            const factures = dataManager.getFactures();
+            const facture = factures.find(f => f.id === factureId);
+            const clients = dataManager.getClients();
+            const client = clients.find(c => c.id === facture.clientId);
+            const entreprise = dataManager.getEntreprise();
+            
+            if (!facture || !client) return;
+            
+            let message = `Bonjour ${client.nom},\n\n`;
+            message += `Voici votre facture ${facture.numeroFacture} de ${entreprise.nom}:\n\n`;
+            message += `Date: ${formatDate(facture.dateFacture)}\n`;
+            message += `Montant total: ${formatCurrency(facture.montantTotal)}\n`;
+            message += `Montant payé: ${formatCurrency(facture.montantPaye)}\n`;
+            message += `Solde restant: ${formatCurrency(facture.solde)}\n\n`;
+            message += `Détails des produits:\n`;
+            
+            facture.lignes.forEach(ligne => {
+                const produits = dataManager.getProduits();
+                const produit = produits.find(p => p.id === ligne.produitId);
+                message += `- ${produit ? produit.nom : 'Produit'} x${ligne.quantite}: ${formatCurrency(ligne.sousTotal)}\n`;
+            });
+            
+            message += `\nMerci pour votre confiance !\n${entreprise.nom}`;
+            
+            const whatsappUrl = `https://wa.me/${client.telephone.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`;
+            window.open(whatsappUrl, '_blank');
+        }
+
+        function deleteFacture(factureId) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer cette facture?')) {
+                const factures = dataManager.getFactures().filter(f => f.id !== factureId);
+                localStorage.setItem('factures', JSON.stringify(factures));
+                loadFactures();
+                alert('Facture supprimée avec succès!');
+            }
+        }
+
+        // Gestion des Versements
+        function loadVersements() {
+            const versements = dataManager.getVersements();
+            const tbody = document.getElementById('versements-table-body');
+            
+            if (versements.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center">Aucun versement</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = versements.map(versement => {
+                const clients = dataManager.getClients();
+                const client = clients.find(c => c.id === versement.clientId);
+                const clientName = client ? `${client.nom} ${client.prenom || ''}` : 'Client inconnu';
+                
+                const factureInfo = versement.factureId ? `Facture: ${versement.factureId}` : 'Solde global';
+                
+                return `
+                    <tr>
+                        <td>${formatDate(versement.dateVersement)}</td>
+                        <td>${clientName}</td>
+                        <td>${factureInfo}</td>
+                        <td>${formatCurrency(versement.montant)}</td>
+                        <td>${versement.modePaiement}</td>
+                        <td>${versement.reference || '-'}</td>
+                        <td>
+                            <button class="btn btn-danger btn-sm" onclick="deleteVersement('${versement.id}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openPaymentModal() {
+            const modal = document.getElementById('payment-modal');
+            const clientSelect = document.getElementById('payment-client');
+            const factureSelect = document.getElementById('payment-facture');
+            
+            // Charger les clients
+            const clients = dataManager.getClients();
+            clientSelect.innerHTML = '<option value="">Sélectionner un client</option>' +
+                clients.map(client => 
+                    `<option value="${client.id}">${client.nom} ${client.prenom || ''} - Solde: ${formatCurrency(client.solde || 0)}</option>`
+                ).join('');
+            
+            // Réinitialiser les autres champs
+            factureSelect.innerHTML = '<option value="">Toutes les factures (Solde global)</option>';
+            document.getElementById('payment-montant').value = '';
+            document.getElementById('payment-date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('payment-mode').value = 'ESPECES';
+            document.getElementById('payment-reference').value = '';
+            document.getElementById('client-solde-info').textContent = '0 DZD';
+            
+            modal.classList.add('active');
+        }
+
+        function closePaymentModal() {
+            document.getElementById('payment-modal').classList.remove('active');
+        }
+
+        function updateClientFactures(clientId) {
+            const factureSelect = document.getElementById('payment-facture');
+            const clients = dataManager.getClients();
+            const client = clients.find(c => c.id === clientId);
+            
+            if (client) {
+                document.getElementById('client-solde-info').textContent = formatCurrency(client.solde || 0);
+                
+                // Charger les factures non soldées du client
+                const factures = dataManager.getFactures().filter(f => 
+                    f.clientId === clientId && f.solde > 0
+                );
+                
+                factureSelect.innerHTML = '<option value="">Toutes les factures (Solde global)</option>' +
+                    factures.map(facture => 
+                        `<option value="${facture.id}" data-solde="${facture.solde}">
+                            ${facture.numeroFacture} - Reste: ${formatCurrency(facture.solde)}
+                        </option>`
+                    ).join('');
+            }
+        }
+
+        function updatePaymentAmount() {
+            const factureSelect = document.getElementById('payment-facture');
+            const selectedOption = factureSelect.options[factureSelect.selectedIndex];
+            
+            if (selectedOption && selectedOption.value) {
+                const solde = parseFloat(selectedOption.getAttribute('data-solde'));
+                document.getElementById('payment-montant').value = solde.toFixed(2);
+            }
+        }
+
+        function savePayment() {
+            const form = document.getElementById('payment-form');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            const clientId = document.getElementById('payment-client').value;
+            const factureId = document.getElementById('payment-facture').value;
+            const montant = parseFloat(document.getElementById('payment-montant').value);
+            const date = document.getElementById('payment-date').value;
+            const mode = document.getElementById('payment-mode').value;
+            const reference = document.getElementById('payment-reference').value;
+            
+            if (!clientId) {
+                alert('Veuillez sélectionner un client');
+                return;
+            }
+            
+            if (montant <= 0) {
+                alert('Le montant doit être supérieur à 0');
+                return;
+            }
+
+            const versement = {
+                clientId: clientId,
+                factureId: factureId || null,
+                montant: montant,
+                dateVersement: date,
+                modePaiement: mode,
+                reference: reference
+            };
+
+            // Mettre à jour le solde du client
+            const clients = dataManager.getClients();
+            const client = clients.find(c => c.id === clientId);
+            if (client) {
+                client.solde = Math.max(0, (client.solde || 0) - montant);
+                dataManager.saveClient(client);
+            }
+
+            // Mettre à jour la facture si spécifiée
+            if (factureId) {
+                const factures = dataManager.getFactures();
+                const facture = factures.find(f => f.id === factureId);
+                if (facture) {
+                    facture.montantPaye = (facture.montantPaye || 0) + montant;
+                    facture.solde = Math.max(0, facture.montantTotal - facture.montantPaye);
+                    facture.statut = facture.solde === 0 ? 'PAYEE' : (facture.montantPaye > 0 ? 'PARTIELLEMENT_PAYEE' : 'NON_PAYEE');
+                    dataManager.updateFacture(facture);
+                }
+            }
+
+            dataManager.saveVersement(versement);
+            loadVersements();
+            loadFactures();
+            loadClients();
+            closePaymentModal();
+            
+            alert('Versement enregistré avec succès!');
+        }
+
+        function deleteVersement(id) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer ce versement?')) {
+                // Cette opération est complexe car il faut recalculer les soldes
+                alert('La suppression de versement nécessite des calculs complexes. Cette fonctionnalité sera implémentée dans une version future.');
+            }
+        }
+
+        // Situation
+        function loadSituation() {
+            loadClientsForFilter();
+            calculerStatistiques();
+            loadSituationClients();
+            loadTopProduits();
+        }
+
+        function loadClientsForFilter() {
+            const clients = dataManager.getClients();
+            const select = document.getElementById('client-filter');
+            
+            select.innerHTML = '<option value="">Tous les clients</option>' +
+                clients.map(client => 
+                    `<option value="${client.id}">${client.nom} ${client.prenom || ''}</option>`
+                ).join('');
+        }
+
+        function calculerStatistiques() {
+            const factures = dataManager.getFactures();
+            const clients = dataManager.getClients();
+            const dateDebut = document.getElementById('date-debut').value;
+            const dateFin = document.getElementById('date-fin').value;
+            const clientFilter = document.getElementById('client-filter').value;
+
+            // Filtrer les factures
+            let facturesFiltrees = factures;
+            
+            if (dateDebut) {
+                facturesFiltrees = facturesFiltrees.filter(f => new Date(f.dateFacture) >= new Date(dateDebut));
+            }
+            
+            if (dateFin) {
+                facturesFiltrees = facturesFiltrees.filter(f => new Date(f.dateFacture) <= new Date(dateFin));
+            }
+            
+            if (clientFilter) {
+                facturesFiltrees = facturesFiltrees.filter(f => f.clientId === clientFilter);
+            }
+
+            // Calculer les statistiques
+            const caTotal = facturesFiltrees.reduce((sum, f) => sum + parseFloat(f.montantTotal || 0), 0);
+            const totalVentes = facturesFiltrees.length;
+            
+            // Clients actifs (qui ont au moins une facture dans la période)
+            const clientsActifs = new Set(facturesFiltrees.map(f => f.clientId)).size;
+            
+            // Créances totales
+            const creancesTotal = clients.reduce((sum, client) => sum + parseFloat(client.solde || 0), 0);
+
+            // Mettre à jour l'interface
+            document.getElementById('ca-total').textContent = formatCurrency(caTotal);
+            document.getElementById('total-ventes').textContent = totalVentes;
+            document.getElementById('clients-actifs').textContent = clientsActifs;
+            document.getElementById('creances-total').textContent = formatCurrency(creancesTotal);
+        }
+
+        function loadSituationClients() {
+            const clients = dataManager.getClients();
+            const factures = dataManager.getFactures();
+            const versements = dataManager.getVersements();
+            
+            const tbody = document.getElementById('situation-clients-body');
+            
+            if (clients.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center">Aucun client</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = clients.map(client => {
+                const clientFactures = factures.filter(f => f.clientId === client.id);
+                const clientVersements = versements.filter(v => v.clientId === client.id);
+                
+                const totalAchats = clientFactures.reduce((sum, f) => sum + parseFloat(f.montantTotal || 0), 0);
+                const totalVersements = clientVersements.reduce((sum, v) => sum + parseFloat(v.montant || 0), 0);
+                const solde = totalAchats - totalVersements;
+                
+                // Dernière activité
+                const dernieresActivites = [
+                    ...clientFactures.map(f => new Date(f.dateFacture)),
+                    ...clientVersements.map(v => new Date(v.dateVersement))
+                ];
+                
+                const derniereActivite = dernieresActivites.length > 0 ? 
+                    new Date(Math.max(...dernieresActivites.map(d => d.getTime()))) : null;
+
+                return `
+                    <tr>
+                        <td>${client.nom} ${client.prenom || ''}</td>
+                        <td>${client.telephone || '-'}</td>
+                        <td>${formatCurrency(totalAchats)}</td>
+                        <td>${formatCurrency(totalVersements)}</td>
+                        <td>
+                            <span class="${solde > 0 ? 'badge badge-danger' : 'badge badge-success'}">
+                                ${formatCurrency(solde)}
+                            </span>
+                        </td>
+                        <td>${derniereActivite ? formatDate(derniereActivite) : 'Aucune'}</td>
+                        <td>
+                            <button class="btn btn-secondary btn-sm" onclick="viewClientDetails('${client.id}')">
+                                <i class="fas fa-eye"></i> Détails
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function loadTopProduits() {
+            const factures = dataManager.getFactures();
+            const produits = dataManager.getProduits();
+            
+            // Calculer les ventes par produit
+            const ventesParProduit = {};
+            
+            factures.forEach(facture => {
+                facture.lignes.forEach(ligne => {
+                    if (!ventesParProduit[ligne.produitId]) {
+                        ventesParProduit[ligne.produitId] = {
+                            quantite: 0,
+                            chiffreAffaires: 0,
+                            coutTotal: 0
+                        };
+                    }
+                    
+                    ventesParProduit[ligne.produitId].quantite += ligne.quantite;
+                    ventesParProduit[ligne.produitId].chiffreAffaires += ligne.sousTotal;
+                    
+                    // Calcul du coût
+                    const produit = produits.find(p => p.id === ligne.produitId);
+                    if (produit && produit.coutAchat) {
+                        ventesParProduit[ligne.produitId].coutTotal += ligne.quantite * produit.coutAchat;
+                    }
+                });
+            });
+
+            // Convertir en tableau et trier par chiffre d'affaires
+            const topProduits = Object.entries(ventesParProduit)
+                .map(([produitId, data]) => {
+                    const produit = produits.find(p => p.id === produitId);
+                    return {
+                        produit: produit,
+                        ...data,
+                        marge: data.chiffreAffaires - data.coutTotal
+                    };
+                })
+                .filter(item => item.produit) // Filtrer les produits qui existent encore
+                .sort((a, b) => b.chiffreAffaires - a.chiffreAffaires)
+                .slice(0, 10); // Top 10
+
+            const tbody = document.getElementById('top-produits-body');
+            
+            if (topProduits.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center">Aucune vente enregistrée</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = topProduits.map(item => `
+                <tr>
+                    <td>${item.produit.nom}</td>
+                    <td>${item.produit.reference}</td>
+                    <td>${item.quantite}</td>
+                    <td>${formatCurrency(item.chiffreAffaires)}</td>
+                    <td>
+                        <span class="${item.marge >= 0 ? 'badge badge-success' : 'badge badge-danger'}">
+                            ${formatCurrency(item.marge)}
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function appliquerFiltres() {
+            calculerStatistiques();
+            loadSituationClients();
+            loadTopProduits();
+        }
+
+        // Paramètres entreprise
+        function loadParametres() {
+            const entreprise = dataManager.getEntreprise();
+            
+            document.getElementById('entreprise-nom').value = entreprise.nom || '';
+            document.getElementById('entreprise-telephone').value = entreprise.telephone || '';
+            document.getElementById('entreprise-email').value = entreprise.email || '';
+            document.getElementById('entreprise-slogan').value = entreprise.slogan || '';
+            document.getElementById('entreprise-adresse').value = entreprise.adresse || '';
+            
+            const preview = document.getElementById('logo-preview');
+            if (entreprise.logo) {
+                preview.src = entreprise.logo;
+                preview.style.display = 'block';
+            } else {
+                preview.style.display = 'none';
+            }
+        }
+
+        function saveParametres() {
+            const form = document.getElementById('entreprise-form');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            const entreprise = {
+                nom: document.getElementById('entreprise-nom').value,
+                telephone: document.getElementById('entreprise-telephone').value,
+                email: document.getElementById('entreprise-email').value,
+                slogan: document.getElementById('entreprise-slogan').value,
+                adresse: document.getElementById('entreprise-adresse').value,
+                logo: dataManager.getEntreprise().logo || '' // Garder l'ancien logo par défaut
+            };
+
+            // Gestion du logo
+            const logoInput = document.getElementById('entreprise-logo');
+            if (logoInput.files.length > 0) {
+                imageToBase64(logoInput.files[0], function(base64) {
+                    entreprise.logo = base64;
+                    dataManager.saveEntreprise(entreprise);
+                    updateHeaderInfo();
+                    alert('Paramètres enregistrés avec succès!');
+                });
+            } else {
+                dataManager.saveEntreprise(entreprise);
+                updateHeaderInfo();
+                alert('Paramètres enregistrés avec succès!');
+            }
+        }
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            // Mettre à jour la date
+            document.getElementById('current-date').textContent = 
+                new Date().toLocaleDateString('fr-FR', { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                });
+
+            // Initialiser les dates
+            document.getElementById('date-fin').value = new Date().toISOString().split('T')[0];
+            document.getElementById('facture-date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('payment-date').value = new Date().toISOString().split('T')[0];
+
+            // Navigation
+            document.querySelectorAll('.nav-link, .action-card').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const pageId = this.getAttribute('data-page');
+                    if (pageId) {
+                        showPage(pageId);
+                    }
+                });
+            });
+
+            // Boutons de modal
+            document.getElementById('btn-new-product').addEventListener('click', () => openProductModal());
+            document.getElementById('btn-new-client').addEventListener('click', () => openClientModal());
+            document.getElementById('btn-new-payment').addEventListener('click', () => openPaymentModal());
+            
+            document.getElementById('btn-close-product').addEventListener('click', closeProductModal);
+            document.getElementById('btn-close-client').addEventListener('click', closeClientModal);
+            document.getElementById('btn-close-payment').addEventListener('click', closePaymentModal);
+            document.getElementById('btn-close-barcode').addEventListener('click', closeBarcodeScanner);
+            
+            document.getElementById('btn-save-product').addEventListener('click', saveProduct);
+            document.getElementById('btn-save-client').addEventListener('click', saveClient);
+            document.getElementById('btn-save-payment').addEventListener('click', savePayment);
+            document.getElementById('btn-use-barcode').addEventListener('click', useBarcode);
+
+            // Boutons de facturation
+            document.getElementById('btn-create-invoice').addEventListener('click', createFacture);
+            document.getElementById('btn-clear-invoice').addEventListener('click', clearFacture);
+            document.getElementById('btn-apply-filters').addEventListener('click', appliquerFiltres);
+            document.getElementById('btn-scan-barcode').addEventListener('click', openBarcodeScanner);
+
+            // Fermer les modales
+            document.querySelectorAll('.btn-close').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    this.closest('.modal').classList.remove('active');
+                });
+            });
+
+            // Recherche de produits pour la facture
+            document.getElementById('search-product-invoice')?.addEventListener('input', function(e) {
+                const term = e.target.value;
+                const resultsDiv = document.getElementById('product-search-results');
+                
+                if (term.length < 2) {
+                    resultsDiv.innerHTML = '';
+                    return;
+                }
+
+                const results = dataManager.searchProduits(term);
+                
+                if (results.length === 0) {
+                    resultsDiv.innerHTML = '<div class="search-result-item">Aucun produit trouvé</div>';
+                    return;
+                }
+
+                resultsDiv.innerHTML = results.map(produit => `
+                    <div class="search-result-item" onclick="addProductToFacture('${produit.id}')" style="padding: 0.5rem; border: 1px solid #ddd; margin-bottom: 0.5rem; cursor: pointer;">
+                        <strong>${produit.nom}</strong> - ${produit.reference}
+                        <br>
+                        <small>Prix: ${formatCurrency(produit.prixVente)} | Stock: ${produit.quantiteStock || 0}</small>
+                    </div>
+                `).join('');
+            });
+
+            // Recherche par code-barres dans facturation
+            document.getElementById('search-barcode-invoice')?.addEventListener('input', function(e) {
+                const codeBarre = e.target.value;
+                if (codeBarre.length >= 3) {
+                    searchProductByBarcode(codeBarre);
+                }
+            });
+
+            // Recherche de produits
+            document.getElementById('search-products')?.addEventListener('input', function(e) {
+                const term = e.target.value;
+                if (term.length === 0) {
+                    loadProducts();
+                    return;
+                }
+
+                const results = dataManager.searchProduits(term);
+                const tbody = document.getElementById('products-table-body');
+                
+                if (results.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="9" class="text-center">Aucun produit trouvé</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = results.map(produit => `
+                    <tr>
+                        <td>
+                            ${produit.image ? 
+                                `<img src="${produit.image}" alt="${produit.nom}" class="product-image">` : 
+                                '<i class="fas fa-image text-muted"></i>'
+                            }
+                        </td>
+                        <td>${produit.reference}</td>
+                        <td>${produit.codeBarre || '-'}</td>
+                        <td>${produit.nom}</td>
+                        <td>${formatCurrency(produit.prixVente)}</td>
+                        <td>${formatCurrency(produit.coutAchat)}</td>
+                        <td>${produit.quantiteStock || 0}</td>
+                        <td>${produit.famille || '-'}</td>
+                        <td>
+                            <button class="btn btn-secondary btn-sm" onclick="editProduct('${produit.id}')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteProduct('${produit.id}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            });
+
+            // Recherche de clients
+            document.getElementById('search-clients')?.addEventListener('input', function(e) {
+                const term = e.target.value;
+                if (term.length === 0) {
+                    loadClients();
+                    return;
+                }
+
+                const clients = dataManager.getClients();
+                const results = clients.filter(client => 
+                    client.nom.toLowerCase().includes(term.toLowerCase()) ||
+                    (client.prenom && client.prenom.toLowerCase().includes(term.toLowerCase())) ||
+                    (client.telephone && client.telephone.includes(term)) ||
+                    (client.email && client.email.toLowerCase().includes(term.toLowerCase()))
+                );
+
+                const tbody = document.getElementById('clients-table-body');
+                
+                if (results.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" class="text-center">Aucun client trouvé</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = results.map(client => `
+                    <tr>
+                        <td>${client.nom} ${client.prenom || ''}</td>
+                        <td>${client.telephone || '-'}</td>
+                        <td>${client.email || '-'}</td>
+                        <td>${client.adresse ? client.adresse.substring(0, 30) + '...' : '-'}</td>
+                        <td>
+                            <span class="${client.solde > 0 ? 'badge badge-danger' : 'badge badge-success'}">
+                                ${formatCurrency(client.solde || 0)}
+                            </span>
+                        </td>
+                        <td>${formatDate(client.dateCreation)}</td>
+                        <td>
+                            <button class="btn btn-secondary btn-sm" onclick="viewClientDetails('${client.id}')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-secondary btn-sm" onclick="editClient('${client.id}')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteClient('${client.id}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            });
+
+            // Gestion des images
+            document.getElementById('product-image').addEventListener('change', function(e) {
+                if (this.files.length > 0) {
+                    imageToBase64(this.files[0], function(base64) {
+                        document.getElementById('product-image-preview').src = base64;
+                        document.getElementById('product-image-preview').style.display = 'block';
+                    });
+                }
+            });
+
+            document.getElementById('entreprise-logo').addEventListener('change', function(e) {
+                if (this.files.length > 0) {
+                    imageToBase64(this.files[0], function(base64) {
+                        document.getElementById('logo-preview').src = base64;
+                        document.getElementById('logo-preview').style.display = 'block';
+                    });
+                }
+            });
+
+            // Gestion des versements
+            document.getElementById('payment-client').addEventListener('change', function() {
+                updateClientFactures(this.value);
+            });
+
+            document.getElementById('payment-facture').addEventListener('change', function() {
+                updatePaymentAmount();
+            });
+
+            // Paramètres entreprise
+            document.getElementById('entreprise-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                saveParametres();
+            });
+
+            // Charger les données initiales
+            updateStats();
+            loadRecentActivities();
+            updateHeaderInfo();
+        });
+    </script>
+</body>
+</html>
